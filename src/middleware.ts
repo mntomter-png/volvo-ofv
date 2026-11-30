@@ -9,7 +9,14 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Match alle stier unntatt:
+     * Admin kjører alltid, også ved next/link-prefetch. Prefetch hopper ellers
+     * over middleware, og da kan x-pathname komme fra klienten.
+     */
+    {
+      source: "/admin/:path*",
+    },
+    /*
+     * Match øvrige stier unntatt:
      * - _next/static, _next/image (statiske ressurser)
      * - favicon og bildefiler
      * - Netlify background/scheduled functions (cron-synk)
