@@ -48,4 +48,12 @@ describe("jwt RLS helpers (latest migrations)", () => {
       assert.doesNotMatch(body, /'admin'/);
     }
   });
+
+  it("jwt_can_manage_fleet_vins is super-only", () => {
+    const { file, body } = latestFunctionBody("jwt_can_manage_fleet_vins");
+    assert.equal(file, "20261019090000_fleet_vin_manage_super_only.sql");
+    assert.match(body, /jwt_app_role\(\) = 'super'/);
+    assert.doesNotMatch(body, /'leder'/);
+    assert.doesNotMatch(body, /'admin'/);
+  });
 });
