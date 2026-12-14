@@ -2,7 +2,7 @@ import "server-only";
 
 import { resolveRole, type Role } from "@/lib/auth/role-config";
 import { assertSuper } from "@/lib/auth/roles";
-import { resolveBrandId, type BrandId } from "@/lib/brand/config";
+import { parseBrandId, type BrandId } from "@/lib/brand/config";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface AuthUserRow {
@@ -35,7 +35,7 @@ export async function listAuthUsers(): Promise<AuthUserRow[]> {
         createdAt: user.created_at,
         lastSignInAt: user.last_sign_in_at ?? null,
         role: resolveRole(user.app_metadata?.role),
-        brand: resolveBrandId(user.app_metadata?.brand),
+        brand: parseBrandId(user.app_metadata?.brand),
       });
     }
 

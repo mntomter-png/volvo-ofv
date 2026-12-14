@@ -4,11 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { User } from "@supabase/supabase-js";
 
 import { ROLES, resolveRole, type Role } from "@/lib/auth/role-config";
-import {
-  DEFAULT_BRAND_ID,
-  parseBrandId,
-  resolveBrandId,
-} from "@/lib/brand/config";
+import { parseBrandId } from "@/lib/brand/config";
 import { assertSuper } from "@/lib/auth/roles";
 import { logAdminAudit } from "@/lib/auth/audit-log";
 import { MFA_REQUIRED_MESSAGE } from "@/lib/auth/mfa";
@@ -240,11 +236,11 @@ export async function setUserRole(
     };
   }
 
-  const brand =
-    resolveBrandId(existing.user.app_metadata?.brand) ?? DEFAULT_BRAND_ID;
+  // Fail closed: ikke skriv volvo når merkevare mangler. app_metadata merges.
+  const brand = parseBrandId(existing.user.app_metadata?.brand);
   const previousRole = resolveRole(existing.user.app_metadata?.role);
   const { error } = await admin.auth.admin.updateUserById(userId, {
-    app_metadata: { role, brand },
+    app_metadata: brand ? { role, brand } : { role },
   });
 
   if (error) {
