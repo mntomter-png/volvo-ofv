@@ -102,6 +102,7 @@ describe("assessTmfDataAge", () => {
     const order = warning(report, "commercial:order_intake");
     assert.ok(order);
     assert.match(order.detail ?? "", /ikke oppdatert på 46 dager/);
+    assert.match(order.detail ?? "", /føres inn manuelt/);
     assert.equal(warning(report, "commercial:quote_activity"), undefined);
   });
 

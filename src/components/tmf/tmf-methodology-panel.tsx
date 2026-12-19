@@ -156,6 +156,18 @@ export function TmfMethodologyPanel() {
         </section>
 
         <section className="space-y-2">
+          <h3 className="font-semibold">Enkel prognose etter neste år</h3>
+          <p className="text-muted-foreground">
+            Årene etter neste år, fram til 2030, bruker ikke den detaljerte
+            modellen. Utgangspunktet er TMF-nivået for neste år. Markedet flyttes
+            deretter med CAGR for de tre siste fullførte kalenderårene, begrenset
+            til ±6 % per år. Lav og høy er den veksten ±3 prosentpoeng.
+            Volvo-andelen holdes lik neste års estimat. SSB, ordreinngang, sesong
+            og fornyelse brukes ikke på denne horisonten.
+          </p>
+        </section>
+
+        <section className="space-y-2">
           <h3 className="font-semibold">Begrensninger</h3>
           <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
             <li>

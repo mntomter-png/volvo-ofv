@@ -17,23 +17,47 @@ function variancePct(actual: number, expected: number): number | null {
   return ((actual - expected) / expected) * 100;
 }
 
+const MONTH_NAMES = [
+  "januar",
+  "februar",
+  "mars",
+  "april",
+  "mai",
+  "juni",
+  "juli",
+  "august",
+  "september",
+  "oktober",
+  "november",
+  "desember",
+] as const;
+
 export function TmfForecastSummary({ forecast }: TmfForecastSummaryProps) {
   const { total, year, scenarioLabel } = forecast;
   const ytdVariance = variancePct(total.ytdActual, total.ytdAdjustedForecast);
-  const remainingForecast = total.annualAdjustedForecast - total.ytdAdjustedForecast;
+  const remainingForecast = Math.max(
+    0,
+    total.annualLandingEstimate - total.ytdActual,
+  );
+  const throughMonth = total.landingActualMonths;
+  const throughLabel =
+    throughMonth > 0 ? `t.o.m. ${MONTH_NAMES[throughMonth - 1]}` : "ingen full måned ennå";
 
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       <Card>
         <CardHeader className="pb-2">
-          <CardDescription>YTD faktisk {year}</CardDescription>
+          <CardDescription>
+            YTD faktisk {year} ({throughLabel})
+          </CardDescription>
           <CardTitle className="text-2xl tabular-nums">
             {formatNumber(total.ytdActual)}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground text-xs">
-            Nyregistrerte tunge lastebiler (alle merker)
+            Nyregistrerte tunge lastebiler (alle merker). Inneværende måned er
+            ikke med, fordi den ikke er ferdig.
           </p>
         </CardContent>
       </Card>
@@ -70,14 +94,15 @@ export function TmfForecastSummary({ forecast }: TmfForecastSummaryProps) {
 
       <Card>
         <CardHeader className="pb-2">
-          <CardDescription>Årsprognose {year} ({scenarioLabel})</CardDescription>
+          <CardDescription>Anslått landing {year} ({scenarioLabel})</CardDescription>
           <CardTitle className="text-2xl tabular-nums">
-            {formatNumber(Math.round(total.annualAdjustedForecast))}
+            {formatNumber(Math.round(total.annualLandingEstimate))}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground text-xs">
-            Baseline {formatNumber(Math.round(total.annualForecast))} + SSB/scenario
+            {throughMonth} mnd faktisk + prognose for resten. Modellår uten
+            faktiske tall: {formatNumber(Math.round(total.annualAdjustedForecast))}.
           </p>
           <p className="text-muted-foreground text-xs">
             EMOB {formatNumber(Math.round(total.annualEmob))} · diesel{" "}
@@ -97,7 +122,7 @@ export function TmfForecastSummary({ forecast }: TmfForecastSummaryProps) {
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground text-xs">
-            Sesongkalibrert mot{" "}
+            Landing minus faktisk {throughLabel}. Sesongkalibrert mot{" "}
             {forecast.seasonalityYears[0]}–{forecast.seasonalityYears.at(-1)}
           </p>
         </CardContent>

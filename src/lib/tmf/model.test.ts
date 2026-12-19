@@ -341,4 +341,32 @@ describe("current-year landing", () => {
     // Trailing jun 2025–mai 2026 = 7*10 + 5*20 = 170. Resten av året er 7/12 av det.
     closeTo(estimate.currentYear.total.annualLandingEstimate, 100 + (7 * 170) / 12);
   });
+
+  it("keeps a partial current month out of YTD", () => {
+    const rows = [
+      ...fillSegment([2024, 2025], "Construction", () => 10),
+      ...[1, 2, 3, 4, 5].map((month) => marketRow(2026, month, "Construction", 20)),
+      marketRow(2026, 6, "Construction", 7),
+    ];
+    const estimate = buildTmfEstimate(rows, [], EMPTY_INPUT, new Date(2026, 5, 15));
+    const june = estimate.currentYear.total.monthly[5];
+    assert.ok(june);
+
+    assert.equal(june.actual, 7);
+    assert.equal(estimate.currentYear.total.landingActualMonths, 5);
+    assert.equal(estimate.currentYear.total.ytdActual, 100);
+    assert.equal(estimate.currentYear.segments[0]?.ytdActual, 100);
+  });
+
+  it("adds a simple long-range forecast after next year", () => {
+    const rows = fillSegment([2021, 2022, 2023, 2024, 2025], "Construction", () => 10);
+    const estimate = buildTmfEstimate(rows, [], EMPTY_INPUT, JANUARY_2026);
+    assert.equal(estimate.nextYear.year, 2027);
+    assert.deepEqual(
+      estimate.longRange.years.map((row) => row.year),
+      [2028, 2029, 2030],
+    );
+    closeTo(estimate.longRange.anchorMarket, estimate.nextYear.total.annualMarket);
+    closeTo(estimate.longRange.years[0]!.marketBase, estimate.nextYear.total.annualMarket);
+  });
 });
