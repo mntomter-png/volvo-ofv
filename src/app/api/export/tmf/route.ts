@@ -187,6 +187,13 @@ export async function GET(request: Request) {
       label: "Langtidsvekst basis (%)",
       value: Number(longRange.baseGrowthPct.toFixed(1)),
     },
+    {
+      label: "Historisk Volvo-andel, langtidsprognose (%)",
+      value:
+        longRange.historicalVolvoSharePct == null
+          ? ""
+          : Number(longRange.historicalVolvoSharePct.toFixed(1)),
+    },
     ...longRange.years.flatMap((row) => [
       {
         label: `Enkel prognose marked ${row.year} basis`,
@@ -322,6 +329,7 @@ export async function GET(request: Request) {
     { header: "Marked lav", value: (row) => round(row.marketLow) },
     { header: "Marked basis", value: (row) => round(row.marketBase) },
     { header: "Marked høy", value: (row) => round(row.marketHigh) },
+    { header: "Volvo-andel (%)", value: (row) => Number(row.volvoSharePct.toFixed(1)) },
     { header: "Volvo lav", value: (row) => round(row.volvoLow) },
     { header: "Volvo basis", value: (row) => round(row.volvoBase) },
     { header: "Volvo høy", value: (row) => round(row.volvoHigh) },

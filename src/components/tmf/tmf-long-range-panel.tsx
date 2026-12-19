@@ -37,7 +37,10 @@ export function TmfLongRangePanel({ forecast }: { forecast: TmfLongRangeForecast
           <CardContent>
             <p className="text-muted-foreground text-xs">
               TMF-marked i valgt scenario. Volvo-andel{" "}
-              {formatPercent(forecast.volvoSharePct, 1)} % holdes fast.
+              {formatPercent(forecast.volvoSharePct, 1)} % er startpunktet.
+              {forecast.historicalVolvoSharePct == null
+                ? " Historisk andel mangler, så andelen blir stående."
+                : ` Deretter går andelen i like steg mot historisk ${formatPercent(forecast.historicalVolvoSharePct, 1)} %.`}
             </p>
           </CardContent>
         </Card>
@@ -84,6 +87,7 @@ export function TmfLongRangePanel({ forecast }: { forecast: TmfLongRangeForecast
                 <th className="pb-3 pr-4 text-right font-medium">Marked lav</th>
                 <th className="pb-3 pr-4 text-right font-medium">Marked basis</th>
                 <th className="pb-3 pr-4 text-right font-medium">Marked høy</th>
+                <th className="pb-3 pr-4 text-right font-medium">Volvo-andel</th>
                 <th className="pb-3 pr-4 text-right font-medium">Volvo basis</th>
                 <th className="pb-3 text-right font-medium">Volvo lav–høy</th>
               </tr>
@@ -102,6 +106,9 @@ export function TmfLongRangePanel({ forecast }: { forecast: TmfLongRangeForecast
                     {formatNumber(Math.round(row.marketHigh))}
                   </td>
                   <td className="py-3 pr-4 text-right tabular-nums">
+                    {formatPercent(row.volvoSharePct, 1)} %
+                  </td>
+                  <td className="py-3 pr-4 text-right tabular-nums">
                     {formatNumber(Math.round(row.volvoBase))}
                   </td>
                   <td className="py-3 text-right tabular-nums">
@@ -116,7 +123,10 @@ export function TmfLongRangePanel({ forecast }: { forecast: TmfLongRangeForecast
             <p className="mt-4 text-muted-foreground text-xs">
               Historikk brukt i CAGR:{" "}
               {forecast.historyTotals
-                .map((row) => `${row.year}: ${formatNumber(row.total)}`)
+                .map(
+                  (row) =>
+                    `${row.year}: ${formatNumber(row.total)} marked, Volvo ${formatPercent(row.volvoSharePct, 1)} %`,
+                )
                 .join(" · ")}
               .
             </p>

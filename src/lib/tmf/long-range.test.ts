@@ -48,6 +48,7 @@ describe("buildTmfLongRangeForecast", () => {
     closeTo(year2028.marketBase, 1000 * 0.94);
     closeTo(year2028.marketLow, 1000 * 0.91);
     closeTo(year2028.marketHigh, 1000 * 0.97);
+    closeTo(year2028.volvoSharePct, 40);
     closeTo(year2028.volvoBase, 1000 * 0.94 * 0.4);
 
     const year2030 = forecast.years[2]!;
@@ -55,6 +56,32 @@ describe("buildTmfLongRangeForecast", () => {
     closeTo(year2030.volvoHigh, 1000 * 0.97 ** 3 * 0.4);
     assert.match(forecast.method, /2027/);
     assert.match(forecast.method, /SSB, ordreinngang, sesong og fornyelse brukes ikke/);
+  });
+
+  it("moves Volvo share from the 2027 TMF share toward the historical share", () => {
+    const rows = [
+      ...fillSegment([2023], "Construction", () => 100, 0.5),
+      ...fillSegment([2024], "Construction", () => 100, 0.4),
+      ...fillSegment([2025], "Construction", () => 100, 0.3),
+    ];
+    const forecast = buildTmfLongRangeForecast({
+      rows,
+      reference: DECEMBER_2026,
+      anchorYear: 2027,
+      anchorMarket: 1000,
+      volvoSharePct: 46,
+    });
+
+    // Volumvektet historikk: (50+40+30) / 3 = 40 %.
+    closeTo(forecast.historicalVolvoSharePct ?? 0, 40);
+    closeTo(forecast.years[0]!.volvoSharePct, 46 + (1 / 3) * (40 - 46));
+    closeTo(forecast.years[1]!.volvoSharePct, 46 + (2 / 3) * (40 - 46));
+    closeTo(forecast.years[2]!.volvoSharePct, 40);
+    closeTo(
+      forecast.years[0]!.volvoBase,
+      forecast.years[0]!.marketBase * (forecast.years[0]!.volvoSharePct / 100),
+    );
+    assert.match(forecast.method, /like steg/);
   });
 
   it("holds the anchor flat when fewer than two complete years exist", () => {
@@ -70,7 +97,10 @@ describe("buildTmfLongRangeForecast", () => {
     assert.equal(forecast.rawCagrPct, null);
     assert.equal(forecast.baseGrowthPct, 0);
     closeTo(forecast.years[0]!.marketBase, 800);
-    closeTo(forecast.years[2]!.volvoBase, 200);
+    // Bare ett fullført år: historisk andel er 40 %, og 2030 lander der.
+    closeTo(forecast.historicalVolvoSharePct ?? 0, 40);
+    closeTo(forecast.years[2]!.volvoSharePct, 40);
+    closeTo(forecast.years[2]!.volvoBase, 800 * 0.4);
   });
 
   it("does not use the incomplete current year in the CAGR", () => {

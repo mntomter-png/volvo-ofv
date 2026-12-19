@@ -162,8 +162,10 @@ export function TmfMethodologyPanel() {
             modellen. Utgangspunktet er TMF-nivået for neste år. Markedet flyttes
             deretter med CAGR for de tre siste fullførte kalenderårene, begrenset
             til ±6 % per år. Lav og høy er den veksten ±3 prosentpoeng.
-            Volvo-andelen holdes lik neste års estimat. SSB, ordreinngang, sesong
-            og fornyelse brukes ikke på denne horisonten.
+            Volvo-andelen starter på neste års TMF-andel og går i like steg mot
+            volumvektet Volvo-andel i de samme tre fullførte årene. I 2030 er
+            andelen lik den historiske. SSB, ordreinngang, sesong og fornyelse
+            brukes ikke på denne horisonten.
           </p>
         </section>
 
