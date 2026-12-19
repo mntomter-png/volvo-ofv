@@ -21,8 +21,8 @@ export function TmfLongRangePanel({ forecast }: { forecast: TmfLongRangeForecast
           Enkel prognose {firstYear}–{lastYear}
         </h2>
         <p className="text-muted-foreground text-sm">
-          Lengre horisont enn den detaljerte modellen. Tallene er et nivåanslag,
-          ikke et månedsbudsjett.
+          Lengre horisont enn den detaljerte modellen. Markedet går fra neste års
+          TMF mot det historiske gjennomsnittet, ikke videre langs siste nedtur.
         </p>
       </div>
 
@@ -46,29 +46,34 @@ export function TmfLongRangePanel({ forecast }: { forecast: TmfLongRangeForecast
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Årlig vekst i basis</CardDescription>
+            <CardDescription>Langsiktig nivå</CardDescription>
             <CardTitle className="text-2xl tabular-nums">
-              {signedPct(forecast.baseGrowthPct)}
+              {forecast.longRunLevel == null
+                ? "–"
+                : formatNumber(Math.round(forecast.longRunLevel))}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground text-xs">
-              {forecast.rawCagrPct == null
-                ? "For kort historikk, så veksten er satt til 0 %."
-                : `Målt CAGR ${signedPct(forecast.rawCagrPct)} for ${forecast.historyYears[0]}–${forecast.historyYears.at(-1)}, begrenset til ±${forecast.growthCapPct} %.`}
+              {forecast.historyYears.length === 0
+                ? "Ingen fullførte år å snitte."
+                : `Snitt for ${forecast.historyYears[0]}–${forecast.historyYears.at(-1)}. ${lastYear} er satt lik dette nivået.`}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Lav / høy</CardDescription>
+            <CardDescription>Historisk svingning</CardDescription>
             <CardTitle className="text-2xl tabular-nums">
-              {signedPct(forecast.lowGrowthPct)} / {signedPct(forecast.highGrowthPct)}
+              {forecast.annualStdev == null
+                ? "–"
+                : `±${formatNumber(Math.round(forecast.annualStdev))}`}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground text-xs">
-              Basisveksten ±{forecast.scenarioSpreadPp} prosentpoeng per år.
+              Ett standardavvik i årlig marked. Båndet er smalere nærmere{" "}
+              {forecast.anchorYear}.
             </p>
           </CardContent>
         </Card>
@@ -76,7 +81,9 @@ export function TmfLongRangePanel({ forecast }: { forecast: TmfLongRangeForecast
 
       <Card>
         <CardHeader>
-          <CardTitle>Marked og Volvo {firstYear}–{lastYear}</CardTitle>
+          <CardTitle>
+            Marked og Volvo {firstYear}–{lastYear}
+          </CardTitle>
           <CardDescription>{forecast.method}</CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
@@ -121,7 +128,7 @@ export function TmfLongRangePanel({ forecast }: { forecast: TmfLongRangeForecast
           </table>
           {forecast.historyTotals.length > 0 ? (
             <p className="mt-4 text-muted-foreground text-xs">
-              Historikk brukt i CAGR:{" "}
+              Historikk brukt i nivå og andel:{" "}
               {forecast.historyTotals
                 .map(
                   (row) =>
@@ -135,9 +142,4 @@ export function TmfLongRangePanel({ forecast }: { forecast: TmfLongRangeForecast
       </Card>
     </div>
   );
-}
-
-function signedPct(value: number): string {
-  const sign = value > 0 ? "+" : "";
-  return `${sign}${formatPercent(value, 1)} %`;
 }

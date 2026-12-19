@@ -184,8 +184,26 @@ export async function GET(request: Request) {
       value: "OFV nyregistreringer N3 ≥16t (ikke leveranser)",
     },
     {
-      label: "Langtidsvekst basis (%)",
-      value: Number(longRange.baseGrowthPct.toFixed(1)),
+      label: "Langsiktig markedsnivå",
+      value: longRange.longRunLevel == null ? "" : round(longRange.longRunLevel),
+    },
+    {
+      label: "Historisk standardavvik, årlig marked",
+      value: longRange.annualStdev == null ? "" : round(longRange.annualStdev),
+    },
+    {
+      label: "Backtest MAPE gjennomsnittsmodell (%)",
+      value:
+        longRange.backtest.meanReversionMapePct == null
+          ? ""
+          : Number(longRange.backtest.meanReversionMapePct.toFixed(1)),
+    },
+    {
+      label: "Backtest MAPE gammel CAGR-modell (%)",
+      value:
+        longRange.backtest.cagrMapePct == null
+          ? ""
+          : Number(longRange.backtest.cagrMapePct.toFixed(1)),
     },
     {
       label: "Historisk Volvo-andel, langtidsprognose (%)",

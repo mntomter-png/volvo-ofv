@@ -159,13 +159,17 @@ export function TmfMethodologyPanel() {
           <h3 className="font-semibold">Enkel prognose etter neste år</h3>
           <p className="text-muted-foreground">
             Årene etter neste år, fram til 2030, bruker ikke den detaljerte
-            modellen. Utgangspunktet er TMF-nivået for neste år. Markedet flyttes
-            deretter med CAGR for de tre siste fullførte kalenderårene, begrenset
-            til ±6 % per år. Lav og høy er den veksten ±3 prosentpoeng.
+            modellen. Utgangspunktet er TMF-nivået for neste år. Deretter går
+            markedet i like steg mot gjennomsnittet av alle fullførte år fra
+            2020. I 2030 er basis lik det snittet. En CAGR fra de siste tre
+            årene er droppet, fordi den forlenger siste topp eller bunn.
+            Lav og høy er basis ± ett historisk standardavvik i årlig marked,
+            skalert med kvadratroten av hvor langt fram året ligger.
             Volvo-andelen starter på neste års TMF-andel og går i like steg mot
-            volumvektet Volvo-andel i de samme tre fullførte årene. I 2030 er
-            andelen lik den historiske. SSB, ordreinngang, sesong og fornyelse
-            brukes ikke på denne horisonten.
+            volumvektet Volvo-andel i de samme fullførte årene. I 2030 er
+            andelen lik den historiske. SSB, ordreinngang, sesong og
+            fornyelsespuljen brukes ikke på denne horisonten. Bestanden har bare
+            ett øyeblikksbilde, så utskiftingstakt kan ikke testes bakover.
           </p>
         </section>
 

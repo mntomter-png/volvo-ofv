@@ -2,9 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  backtestLongRangeMarket,
   buildTmfLongRangeForecast,
-  LONG_RANGE_GROWTH_CAP_PCT,
-  LONG_RANGE_SCENARIO_SPREAD_PP,
 } from "@/lib/tmf/long-range";
 import { fillSegment } from "@/lib/tmf/model-test-helpers";
 
@@ -18,7 +17,7 @@ function closeTo(actual: number, expected: number, epsilon = 1e-6): void {
 }
 
 describe("buildTmfLongRangeForecast", () => {
-  it("projects 2028–2030 from the next-year anchor with clamped historical CAGR", () => {
+  it("moves the market from the 2027 anchor toward the long-run average", () => {
     const rows = [
       ...fillSegment([2023], "Construction", () => 100),
       ...fillSegment([2024], "Construction", () => 90),
@@ -33,11 +32,9 @@ describe("buildTmfLongRangeForecast", () => {
       volvoSharePct: 40,
     });
 
-    // 1200 → 972 over to år er −10 % CAGR, klippet til −6 %.
-    closeTo(forecast.rawCagrPct ?? 0, -10);
-    closeTo(forecast.baseGrowthPct, -LONG_RANGE_GROWTH_CAP_PCT);
-    closeTo(forecast.lowGrowthPct, -LONG_RANGE_GROWTH_CAP_PCT - LONG_RANGE_SCENARIO_SPREAD_PP);
-    closeTo(forecast.highGrowthPct, -LONG_RANGE_GROWTH_CAP_PCT + LONG_RANGE_SCENARIO_SPREAD_PP);
+    // Snitt av 1200, 1080 og 972 er 1084. 2026 er ikke fullført og telles ikke.
+    const level = (1200 + 1080 + 972) / 3;
+    closeTo(forecast.longRunLevel ?? 0, level);
     assert.deepEqual(forecast.historyYears, [2023, 2024, 2025]);
     assert.deepEqual(
       forecast.years.map((row) => row.year),
@@ -45,16 +42,15 @@ describe("buildTmfLongRangeForecast", () => {
     );
 
     const year2028 = forecast.years[0]!;
-    closeTo(year2028.marketBase, 1000 * 0.94);
-    closeTo(year2028.marketLow, 1000 * 0.91);
-    closeTo(year2028.marketHigh, 1000 * 0.97);
-    closeTo(year2028.volvoSharePct, 40);
-    closeTo(year2028.volvoBase, 1000 * 0.94 * 0.4);
-
     const year2030 = forecast.years[2]!;
-    closeTo(year2030.marketBase, 1000 * 0.94 ** 3);
-    closeTo(year2030.volvoHigh, 1000 * 0.97 ** 3 * 0.4);
-    assert.match(forecast.method, /2027/);
+    closeTo(year2028.marketBase, 1000 + (level - 1000) / 3);
+    closeTo(year2030.marketBase, level);
+    assert.ok(forecast.annualStdev != null && forecast.annualStdev > 0);
+    closeTo(year2030.marketHigh - year2030.marketBase, forecast.annualStdev ?? 0);
+    closeTo(year2028.marketHigh - year2028.marketBase, (forecast.annualStdev ?? 0) * Math.sqrt(1 / 3));
+    closeTo(year2028.volvoSharePct, 40);
+    closeTo(year2028.volvoBase, year2028.marketBase * 0.4);
+    assert.match(forecast.method, /like steg/);
     assert.match(forecast.method, /SSB, ordreinngang, sesong og fornyelse brukes ikke/);
   });
 
@@ -72,7 +68,6 @@ describe("buildTmfLongRangeForecast", () => {
       volvoSharePct: 46,
     });
 
-    // Volumvektet historikk: (50+40+30) / 3 = 40 %.
     closeTo(forecast.historicalVolvoSharePct ?? 0, 40);
     closeTo(forecast.years[0]!.volvoSharePct, 46 + (1 / 3) * (40 - 46));
     closeTo(forecast.years[1]!.volvoSharePct, 46 + (2 / 3) * (40 - 46));
@@ -81,29 +76,25 @@ describe("buildTmfLongRangeForecast", () => {
       forecast.years[0]!.volvoBase,
       forecast.years[0]!.marketBase * (forecast.years[0]!.volvoSharePct / 100),
     );
-    assert.match(forecast.method, /like steg/);
   });
 
-  it("holds the anchor flat when fewer than two complete years exist", () => {
-    const rows = fillSegment([2025], "Construction", () => 50);
+  it("stays at the anchor when history is too short for a level", () => {
     const forecast = buildTmfLongRangeForecast({
-      rows,
+      rows: [],
       reference: DECEMBER_2026,
       anchorYear: 2027,
       anchorMarket: 800,
       volvoSharePct: 25,
     });
 
-    assert.equal(forecast.rawCagrPct, null);
-    assert.equal(forecast.baseGrowthPct, 0);
+    assert.equal(forecast.longRunLevel, null);
+    assert.equal(forecast.annualStdev, null);
     closeTo(forecast.years[0]!.marketBase, 800);
-    // Bare ett fullført år: historisk andel er 40 %, og 2030 lander der.
-    closeTo(forecast.historicalVolvoSharePct ?? 0, 40);
-    closeTo(forecast.years[2]!.volvoSharePct, 40);
-    closeTo(forecast.years[2]!.volvoBase, 800 * 0.4);
+    closeTo(forecast.years[2]!.marketLow, 800);
+    closeTo(forecast.years[2]!.volvoBase, 200);
   });
 
-  it("does not use the incomplete current year in the CAGR", () => {
+  it("does not use the incomplete current year in the long-run level", () => {
     const rows = [
       ...fillSegment([2023, 2024, 2025], "Construction", () => 100),
       ...[1, 2, 3].map((month) => ({
@@ -119,7 +110,7 @@ describe("buildTmfLongRangeForecast", () => {
       volvoSharePct: 30,
     });
 
-    closeTo(forecast.rawCagrPct ?? 1, 0);
+    closeTo(forecast.longRunLevel ?? 0, 1200);
     closeTo(forecast.years[1]!.marketBase, 1200);
   });
 
@@ -132,5 +123,24 @@ describe("buildTmfLongRangeForecast", () => {
       volvoSharePct: 40,
     });
     assert.equal(forecast.years.length, 0);
+  });
+});
+
+describe("backtestLongRangeMarket", () => {
+  it("scores mean reversion against the old CAGR method on completed years", () => {
+    const history = [
+      { year: 2020, total: 4052, volvo: 1340, volvoSharePct: 33 },
+      { year: 2021, total: 4219, volvo: 1468, volvoSharePct: 35 },
+      { year: 2022, total: 4052, volvo: 1638, volvoSharePct: 40 },
+      { year: 2023, total: 4802, volvo: 1975, volvoSharePct: 41 },
+      { year: 2024, total: 4784, volvo: 1889, volvoSharePct: 39 },
+      { year: 2025, total: 3965, volvo: 1349, volvoSharePct: 34 },
+    ];
+    const result = backtestLongRangeMarket(history);
+    assert.equal(result.observations, 6);
+    assert.ok(result.meanReversionMapePct != null);
+    assert.ok(result.cagrMapePct != null);
+    assert.ok((result.meanReversionMapePct ?? 99) < (result.cagrMapePct ?? 0));
+    assert.match(result.note, /gjennomsnittsmodellen/);
   });
 });
