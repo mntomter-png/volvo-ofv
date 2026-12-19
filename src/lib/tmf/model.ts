@@ -39,6 +39,7 @@ import {
   type TmfRenewalSignal,
 } from "@/lib/tmf/renewal";
 import { buildConfidenceBands, type TmfScenarioEnvelopeInput } from "@/lib/tmf/confidence";
+import { buildTmfLongRangeForecast } from "@/lib/tmf/long-range";
 import {
   annualDrivetrainVolumes,
   drivetrainShares,
@@ -330,7 +331,10 @@ function buildCurrentYearForecast(
   const driverIndices = computeDriverIndices(driverGroups, driverConfig);
   const segmentsInData = new Set(rows.map((row) => row.pabygg));
   const segmentList = ALL_PABYGG_SEGMENTS.filter((segment) => segmentsInData.has(segment));
-  const currentMonth = reference.getMonth() + 1;
+  // Inneværende måned er ufullstendig. YTD skal følge samme snitt som
+  // landingsanslaget, ellers sammenlignes en halv måned mot hel prognose.
+  const lastComplete = lastCompleteMonth(reference);
+  const actualThroughMonth = lastComplete.year === year ? lastComplete.month : 0;
 
   const segments: TmfSegmentForecast[] = segmentList.map((pabygg) => {
     const tmfDriver = PABYGG_TO_TMF_DRIVER[pabygg];
@@ -367,13 +371,13 @@ function buildCurrentYearForecast(
       seasonalFactors,
       monthly,
       ytdActual: monthly
-        .filter((point) => point.month <= currentMonth)
+        .filter((point) => point.month <= actualThroughMonth)
         .reduce((sum, point) => sum + (point.actual ?? 0), 0),
       ytdForecast: monthly
-        .filter((point) => point.month <= currentMonth)
+        .filter((point) => point.month <= actualThroughMonth)
         .reduce((sum, point) => sum + point.forecast, 0),
       ytdAdjustedForecast: monthly
-        .filter((point) => point.month <= currentMonth)
+        .filter((point) => point.month <= actualThroughMonth)
         .reduce((sum, point) => sum + point.adjustedForecast, 0),
       annualForecast,
       annualAdjustedForecast,
@@ -382,8 +386,6 @@ function buildCurrentYearForecast(
   });
 
   const totalMonthly = aggregateMonthly(segments.map((segment) => segment.monthly));
-  const lastComplete = lastCompleteMonth(reference);
-  const actualThroughMonth = lastComplete.year === year ? lastComplete.month : 0;
   const annualForecast = totalMonthly.reduce((sum, point) => sum + point.forecast, 0);
   const annualAdjustedForecast = totalMonthly.reduce(
     (sum, point) => sum + point.adjustedForecast,
@@ -400,13 +402,13 @@ function buildCurrentYearForecast(
     total: {
       monthly: totalMonthly,
       ytdActual: totalMonthly
-        .filter((point) => point.month <= currentMonth)
+        .filter((point) => point.month <= actualThroughMonth)
         .reduce((sum, point) => sum + (point.actual ?? 0), 0),
       ytdForecast: totalMonthly
-        .filter((point) => point.month <= currentMonth)
+        .filter((point) => point.month <= actualThroughMonth)
         .reduce((sum, point) => sum + point.forecast, 0),
       ytdAdjustedForecast: totalMonthly
-        .filter((point) => point.month <= currentMonth)
+        .filter((point) => point.month <= actualThroughMonth)
         .reduce((sum, point) => sum + point.adjustedForecast, 0),
       annualForecast,
       annualAdjustedForecast,
@@ -704,6 +706,13 @@ export function buildTmfEstimate(
       driverConfig,
     ),
     nextYear,
+    longRange: buildTmfLongRangeForecast({
+      rows,
+      reference,
+      anchorYear: nextYear.year,
+      anchorMarket: nextYear.total.annualMarket,
+      volvoSharePct: nextYear.total.volvoSharePct,
+    }),
     confidence,
     calibration: calibration
       ? toCalibrationInfo(calibration)

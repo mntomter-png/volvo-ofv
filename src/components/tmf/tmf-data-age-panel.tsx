@@ -21,6 +21,10 @@ interface TmfDataAgeStats {
 export function TmfDataAgeBanner({ report }: { report: TmfDataAgeReport }) {
   if (report.warnings.length === 0) return null;
 
+  const onlyCommercial = report.warnings.every((warning) =>
+    warning.id.startsWith("commercial:"),
+  );
+
   return (
     <div
       className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-950 dark:text-amber-100"
@@ -28,7 +32,11 @@ export function TmfDataAgeBanner({ report }: { report: TmfDataAgeReport }) {
     >
       <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <div className="space-y-2">
-        <p className="font-medium">Datagrunnlaget er utdatert</p>
+        <p className="font-medium">
+          {onlyCommercial
+            ? "Ordre- og tilbudstall må oppdateres"
+            : "Datagrunnlaget er utdatert"}
+        </p>
         <ul className="list-disc space-y-1 pl-4">
           {report.warnings.map((warning) => (
             <li key={warning.id}>{warning.detail ?? `${warning.label}: ${warning.ageLabel}`}</li>
