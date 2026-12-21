@@ -35,7 +35,7 @@ export async function GET(request: Request) {
     });
 
     const estimate = await getTmfEstimate(input);
-  const { currentYear, nextYear, confidence, calibration } = estimate;
+  const { currentYear, nextYear, confidence, calibration, longRange } = estimate;
 
   const summaryRows = [
     {
@@ -183,6 +183,45 @@ export async function GET(request: Request) {
       label: "Scope",
       value: "OFV nyregistreringer N3 ≥16t (ikke leveranser)",
     },
+    {
+      label: "Langsiktig markedsnivå",
+      value: longRange.longRunLevel == null ? "" : round(longRange.longRunLevel),
+    },
+    {
+      label: "Historisk standardavvik, årlig marked",
+      value: longRange.annualStdev == null ? "" : round(longRange.annualStdev),
+    },
+    {
+      label: "Backtest MAPE gjennomsnittsmodell (%)",
+      value:
+        longRange.backtest.meanReversionMapePct == null
+          ? ""
+          : Number(longRange.backtest.meanReversionMapePct.toFixed(1)),
+    },
+    {
+      label: "Backtest MAPE gammel CAGR-modell (%)",
+      value:
+        longRange.backtest.cagrMapePct == null
+          ? ""
+          : Number(longRange.backtest.cagrMapePct.toFixed(1)),
+    },
+    {
+      label: "Historisk Volvo-andel, langtidsprognose (%)",
+      value:
+        longRange.historicalVolvoSharePct == null
+          ? ""
+          : Number(longRange.historicalVolvoSharePct.toFixed(1)),
+    },
+    ...longRange.years.flatMap((row) => [
+      {
+        label: `Enkel prognose marked ${row.year} basis`,
+        value: round(row.marketBase),
+      },
+      {
+        label: `Enkel prognose Volvo ${row.year} basis`,
+        value: round(row.volvoBase),
+      },
+    ]),
   ];
 
   const summaryColumns: ExportColumn<(typeof summaryRows)[number]>[] = [
@@ -303,8 +342,24 @@ export async function GET(request: Request) {
     { header: "Volvo-estimat", value: (row) => row.volvo },
   ];
 
+  const longRangeColumns: ExportColumn<(typeof longRange.years)[number]>[] = [
+    { header: "År", value: (row) => row.year },
+    { header: "Marked lav", value: (row) => round(row.marketLow) },
+    { header: "Marked basis", value: (row) => round(row.marketBase) },
+    { header: "Marked høy", value: (row) => round(row.marketHigh) },
+    { header: "Volvo-andel (%)", value: (row) => Number(row.volvoSharePct.toFixed(1)) },
+    { header: "Volvo lav", value: (row) => round(row.volvoLow) },
+    { header: "Volvo basis", value: (row) => round(row.volvoBase) },
+    { header: "Volvo høy", value: (row) => round(row.volvoHigh) },
+  ];
+
   const buffer = toExcelWorkbookBuffer([
     { name: "Sammendrag", rows: summaryRows, columns: summaryColumns },
+    {
+      name: "Enkel prognose",
+      rows: longRange.years,
+      columns: longRangeColumns,
+    },
     {
       name: `Neste år ${nextYear.year}`,
       rows: nextYear.segments,

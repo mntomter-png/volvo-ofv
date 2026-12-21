@@ -185,7 +185,7 @@ function assessCommercial(
         label,
         ageLabel: "mangler",
         status: "warn" as const,
-        detail: `${label} er ikke ført inn. Forventet dekning gjennom ${monthName(expected.month)} ${expected.year}.`,
+        detail: `${label} er ikke ført inn. Forventet dekning gjennom ${monthName(expected.month)} ${expected.year}. Tallene føres inn manuelt på denne siden.`,
       };
     }
 
@@ -199,7 +199,7 @@ function assessCommercial(
         label,
         ageLabel: "mangler dekning",
         status: "warn" as const,
-        detail: `${label} mangler for de siste månedene. Forventet dekning gjennom ${monthName(expected.month)} ${expected.year}, men siste tall er ${latest.periodYear} med ${latest.monthsCovered} måneder${updated}.`,
+        detail: `${label} mangler for de siste månedene. Forventet dekning gjennom ${monthName(expected.month)} ${expected.year}, men siste tall er ${latest.periodYear} med ${latest.monthsCovered} måneder${updated}. Tallene føres inn manuelt på denne siden.`,
       };
     }
 
@@ -220,7 +220,7 @@ function assessCommercial(
         label,
         ageLabel: agePhrase(ageDays),
         status: "warn" as const,
-        detail: `${label} for ${latest.periodYear} (${latest.monthsCovered} mnd) er ikke oppdatert på ${ageDays} dager (sist ${formatIsoDate(latest.updatedAt)}). Grensen er ${COMMERCIAL_STALE_DAYS} dager.`,
+        detail: `${label} for ${latest.periodYear} (${latest.monthsCovered} mnd) er ikke oppdatert på ${ageDays} dager (sist ${formatIsoDate(latest.updatedAt)}). Grensen er ${COMMERCIAL_STALE_DAYS} dager. Tallene føres inn manuelt på denne siden, under Ordreinngang og tilbudsaktivitet.`,
       };
     }
 

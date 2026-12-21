@@ -9,6 +9,7 @@ import { TmfBudgetToolbar } from "@/components/tmf/tmf-budget-toolbar";
 import { TmfDataAgeBanner, TmfDataAgeCard } from "@/components/tmf/tmf-data-age-panel";
 import { TmfForecastChart } from "@/components/tmf/tmf-forecast-chart";
 import { TmfForecastSummary } from "@/components/tmf/tmf-forecast-summary";
+import { TmfLongRangePanel } from "@/components/tmf/tmf-long-range-panel";
 import { TmfMethodologyPanel } from "@/components/tmf/tmf-methodology-panel";
 import { TmfBodyworkDrilldownPanel } from "@/components/tmf/tmf-bodywork-drilldown-panel";
 import { TmfNextYearPanel } from "@/components/tmf/tmf-next-year-panel";
@@ -128,6 +129,8 @@ export default async function TmfPage({
           ) : null
         }
       />
+
+      <TmfLongRangePanel forecast={estimate.longRange} />
 
       <div className="space-y-3">
         <h2 className="font-semibold text-lg">Inneværende år ({currentYear.year})</h2>

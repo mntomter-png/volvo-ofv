@@ -1,6 +1,7 @@
 import type { PabyggSegment } from "@/lib/ofv/segmentation";
 import type { TmfDriver } from "@/lib/ssb/types";
 import type { TmfCommercialIndicator, TmfCommercialSignal } from "@/lib/tmf/commercial";
+import type { TmfLongRangeForecast } from "@/lib/tmf/long-range";
 import type { TmfRenewalPoolRow, TmfRenewalSignal } from "@/lib/tmf/renewal";
 import type { TmfScenarioId } from "@/lib/tmf/scenarios";
 import type { TmfSegmentAdjustments, TmfVolvoShareOverrides } from "@/lib/tmf/adjustments";
@@ -265,6 +266,8 @@ export interface TmfEstimateResult {
   renewalPool: TmfRenewalPoolRow[];
   currentYear: TmfForecastResult;
   nextYear: TmfYearEstimate;
+  /** Enkel fremskriving etter neste år, uten SSB, ordre eller sesong. */
+  longRange: TmfLongRangeForecast;
   confidence: TmfConfidenceBands;
   calibration: TmfCalibrationInfo;
   scenarioEnvelope: {
