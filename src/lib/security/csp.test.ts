@@ -11,6 +11,8 @@ describe("buildContentSecurityPolicy", () => {
     assert.doesNotMatch(csp, /script-src[^;]*'unsafe-inline'/);
     assert.match(csp, /style-src 'self' 'unsafe-inline'/);
     assert.match(csp, /connect-src[^;]*supabase\.co/);
+    assert.match(csp, /object-src 'none'/);
+    assert.match(csp, /frame-ancestors 'none'/);
   });
 
   it("omits unsafe-eval outside development", () => {

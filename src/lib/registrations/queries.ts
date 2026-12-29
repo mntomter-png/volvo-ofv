@@ -58,6 +58,7 @@ import {
   nationalVolumeShare,
 } from "@/lib/registrations/fleet-share";
 import type { FleetFilter } from "@/lib/fleet";
+import { restrictFleetFilterForSession } from "@/lib/registrations/fleet-filter-access.server";
 
 export {
   effectiveRegistrationDates,
@@ -466,6 +467,7 @@ export async function getRegionTabData(
   focusMake: string,
   customerParty: CustomerParty = "user",
 ): Promise<RegionTabData> {
+  filters = await restrictFleetFilterForSession(filters);
   const supabase = await createClient();
   const rpcClient = supabase as unknown as SupabaseClient<Database>;
   const filterRpcBase = buildRegistrationFilterRpcArgs(filters);
@@ -892,6 +894,7 @@ export async function getRegistrationsPageData(
   customerParty: CustomerParty = "user",
   excludeChannel = true,
 ): Promise<RegistrationsPageData> {
+  filters = await restrictFleetFilterForSession(filters);
   const supabase = await createClient();
   const rpcClient = supabase as unknown as SupabaseClient<Database>;
 
@@ -1248,6 +1251,7 @@ const EXPORT_BATCH_SIZE = 1000;
 export async function getAllRegistrationsForExport(
   filters: RegistrationsFilters,
 ): Promise<{ rows: RegistrationRow[]; truncated: boolean }> {
+  filters = await restrictFleetFilterForSession(filters);
   const supabase = await createClient();
   const all: RegistrationRow[] = [];
   let truncated = false;
