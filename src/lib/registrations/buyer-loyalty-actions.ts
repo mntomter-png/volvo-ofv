@@ -1,7 +1,8 @@
 "use server";
 
 import { getUserBrand } from "@/lib/brand/user-brand";
-import { assertPageAccess } from "@/lib/auth/roles";
+import { assertPageAccess, getUserRole } from "@/lib/auth/roles";
+import { restrictFleetFilterForRole } from "@/lib/registrations/fleet-filter-access";
 import { withFocusMake } from "@/lib/brand/focus-make";
 import { withCustomerSearch } from "@/lib/ofv/customer-search";
 import type { CustomerParty } from "@/lib/ofv/customer-party";
@@ -23,6 +24,7 @@ export async function fetchBuyerLoyaltyOwners(
 ): Promise<{ owners: TopBuyerRow[]; error?: string }> {
   try {
     const user = await assertPageAccess("nyregistreringer");
+    filters = restrictFleetFilterForRole(filters, getUserRole(user));
     const focusMake = getUserBrand(user).makeName;
     const supabase = await createClient();
     const rpcClient = supabase as unknown as SupabaseClient<Database>;

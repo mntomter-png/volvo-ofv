@@ -29,7 +29,9 @@ import {
   requirePageAccess,
   canManageFleetVins,
   canUseFleetRegionFilter,
+  getUserRole,
 } from "@/lib/auth/roles";
+import { restrictFleetFilterForRole } from "@/lib/registrations/fleet-filter-access";
 
 export const metadata: Metadata = {
   title: "Nyregistreringer",
@@ -62,10 +64,13 @@ export default async function NyregistreringerPage({
 
   const params = await searchParams;
   const freshness = await getRegistrationFreshness();
-  const filters = {
-    ...parseRegistrationsSearchParams(params),
-    dataThrough: freshness.dataThrough,
-  };
+  const filters = restrictFleetFilterForRole(
+    {
+      ...parseRegistrationsSearchParams(params),
+      dataThrough: freshness.dataThrough,
+    },
+    getUserRole(user),
+  );
   const tab = parseRegistrationsTab(params.tab);
   const customerParty = parseCustomerParty(params.party, "user");
   const excludeChannel = parseExcludeChannel(params.excludeChannel);

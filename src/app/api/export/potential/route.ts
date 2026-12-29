@@ -11,6 +11,8 @@ import {
   type ExportColumn,
 } from "@/lib/export/excel";
 import { getHpBucketLabel, getRegionLabel } from "@/lib/ofv/segmentation";
+import { getUserRole } from "@/lib/auth/roles";
+import { restrictFleetFilterForRole } from "@/lib/registrations/fleet-filter-access";
 import { parseRegistrationsSearchParams } from "@/lib/registrations/filters";
 import { getRegistrationFreshness } from "@/lib/registrations/freshness";
 import {
@@ -78,10 +80,13 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const params = Object.fromEntries(searchParams.entries());
     const freshness = await getRegistrationFreshness();
-    const filters = {
-      ...parseRegistrationsSearchParams(params),
-      dataThrough: freshness.dataThrough,
-    };
+    const filters = restrictFleetFilterForRole(
+      {
+        ...parseRegistrationsSearchParams(params),
+        dataThrough: freshness.dataThrough,
+      },
+      getUserRole(user),
+    );
     const brand = getUserBrand(user);
     const excludeFinance =
       params.excludeFinance !== "0" && params.excludeFinance !== "false";

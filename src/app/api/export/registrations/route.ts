@@ -16,6 +16,8 @@ import {
   toExcelBuffer,
   type ExportColumn,
 } from "@/lib/export/excel";
+import { getUserRole } from "@/lib/auth/roles";
+import { restrictFleetFilterForRole } from "@/lib/registrations/fleet-filter-access";
 import { parseRegistrationsSearchParams } from "@/lib/registrations/filters";
 import { getRegistrationFreshness } from "@/lib/registrations/freshness";
 import {
@@ -72,12 +74,15 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const freshness = await getRegistrationFreshness();
-    const filters = {
-      ...parseRegistrationsSearchParams(
-        Object.fromEntries(searchParams.entries()),
-      ),
-      dataThrough: freshness.dataThrough,
-    };
+    const filters = restrictFleetFilterForRole(
+      {
+        ...parseRegistrationsSearchParams(
+          Object.fromEntries(searchParams.entries()),
+        ),
+        dataThrough: freshness.dataThrough,
+      },
+      getUserRole(user),
+    );
 
     const { rows, truncated } = await getAllRegistrationsForExport(filters);
     const buffer = toExcelBuffer(rows, COLUMNS);
